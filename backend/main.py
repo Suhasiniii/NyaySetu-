@@ -1,6 +1,8 @@
 import os
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from typing import List
 from schemas import CreateCaseRequest, UpdateCaseRequest, DebateRequest, DraftRequest, AskQuestionRequest
 from storage import Storage
@@ -197,6 +199,33 @@ def generate_legal_draft(case_id: str, req: DraftRequest):
         "previous_cases": req.previous_cases,
     }
     return ollama.generate_legal_draft_rag(req.type, case, details)
+
+
+# Serve built React frontend so a single Render URL hosts both UI and API.
+# Prefers Vite's ../dist (Docker/local build), falls back to backend/static.
+_root_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "dist"))
+_local_static = os.path.join(os.path.dirname(__file__), "static")
+FRONTEND_DIR = _root_dist if os.path.isdir(_root_dist) else _local_static
+
+if os.path.isdir(FRONTEND_DIR):
+    _assets_dir = os.path.join(FRONTEND_DIR, "assets")
+    if os.path.isdir(_assets_dir):
+        app.mount("/assets", StaticFiles(directory=_assets_dir), name="assets")
+
+    _real_frontend_dir = os.path.realpath(FRONTEND_DIR)
+
+    @app.get("/{full_path:path}")
+    def serve_spa(full_path: str):
+        if full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(404, "Not found")
+        if full_path:
+            candidate = os.path.realpath(os.path.join(FRONTEND_DIR, full_path))
+            if candidate.startswith(_real_frontend_dir + os.sep) and os.path.isfile(candidate):
+                return FileResponse(candidate)
+        index_path = os.path.join(FRONTEND_DIR, "index.html")
+        if os.path.isfile(index_path):
+            return FileResponse(index_path)
+        raise HTTPException(404, "Frontend build not found")
 
 
 if __name__ == "__main__":
