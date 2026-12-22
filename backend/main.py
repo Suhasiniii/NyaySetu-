@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List
@@ -5,17 +6,25 @@ from schemas import CreateCaseRequest, UpdateCaseRequest, DebateRequest, DraftRe
 from storage import Storage
 from ollama_client import OllamaClient
 
-app = FastAPI(title="NyayaAI API", version="0.1.0")
+app = FastAPI(title="NyaySetu API", version="0.1.0")
+
+raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:4173")
+allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:4173"],
+    allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 storage = Storage()
 ollama = OllamaClient()
+
+
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok"}
 
 
 @app.get("/api/cases")
@@ -192,4 +201,5 @@ def generate_legal_draft(case_id: str, req: DraftRequest):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run(app, host="0.0.0.0", port=port)

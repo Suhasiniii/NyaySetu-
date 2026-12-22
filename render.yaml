@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: nyaysetu-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: OLLAMA_URL
+        value: http://localhost:11434/api/generate
+      - key: OLLAMA_MODEL_SMALL
+        value: llama3.2:1b
+      - key: OLLAMA_MODEL_LARGE
+        value: gemma2:2b
+
+  - type: web
+    name: nyaysetu-frontend
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: nyaysetu-backend
+          envVarKey: RENDER_EXTERNAL_URL

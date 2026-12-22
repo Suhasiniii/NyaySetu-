@@ -1,4 +1,5 @@
-const BASE = '/api'
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+const BASE = `${API_BASE}/api`
 
 async function request(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
@@ -30,7 +31,7 @@ export const api = {
     method: 'POST', body: JSON.stringify({ question }),
   }),
   uploadDocs: (formData) => {
-    return fetch('/api/cases/upload-docs', {
+    return fetch(`${BASE}/cases/upload-docs`, {
       method: 'POST',
       body: formData,
     }).then(res => {

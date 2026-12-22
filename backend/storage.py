@@ -1,10 +1,13 @@
 import json
+import os
 import uuid
 from datetime import date
 from typing import Optional
 
+DEFAULT_STORAGE_PATH = os.path.join(os.path.dirname(__file__), "data", "cases.json")
+
 class Storage:
-    def __init__(self, path: str = "data/cases.json"):
+    def __init__(self, path: str = DEFAULT_STORAGE_PATH):
         self.path = path
 
     def _load(self) -> list:
@@ -15,6 +18,9 @@ class Storage:
             return []
 
     def _save(self, data: list):
+        parent = os.path.dirname(self.path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
         with open(self.path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 

@@ -1,13 +1,14 @@
 import httpx
 import json
 import math
+import os
 import re
 import io
 from prompts import EXTRACT_FACTS_PROMPT, CALCULATE_SCORES_PROMPT, ASK_QUESTION_PROMPT
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_SMALL = "llama3.2:1b"
-MODEL_LARGE = "gemma2:2b"
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
+MODEL_SMALL = os.getenv("OLLAMA_MODEL_SMALL", "llama3.2:1b")
+MODEL_LARGE = os.getenv("OLLAMA_MODEL_LARGE", "gemma2:2b")
 
 class OllamaClient:
     def __init__(self, base_url: str = OLLAMA_URL):
