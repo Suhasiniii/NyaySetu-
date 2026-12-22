@@ -213,7 +213,7 @@ export default function Dashboard() {
               <h3 className="font-semibold text-slate-900 text-sm mb-3">Case Details</h3>
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between"><span className="text-slate-500">IPC Sections</span><span className="font-medium">{structured_data?.ipc_sections?.join(', ') || 'N/A'}</span></div>
-                <div className="flex justify-between"><span className="text-slate-500">Accused</span><span className="font-medium text-right max-w-[200px]">{structured_data?.accused_profile || 'N/A'}</span></div>
+                <div className="flex justify-between"><span className="text-slate-500">Accused</span><span className="font-medium text-right max-w-[200px]">{structured_data?.accused_profile ? (typeof structured_data.accused_profile === 'object' ? Object.entries(structured_data.accused_profile).map(([k, v]) => `${k}: ${v}`).join(', ') : String(structured_data.accused_profile)) : 'N/A'}</span></div>
                 <div className="flex justify-between"><span className="text-slate-500">Issues</span><span className="font-medium">{structured_data?.key_issues?.length || 0}</span></div>
               </dl>
             </div>

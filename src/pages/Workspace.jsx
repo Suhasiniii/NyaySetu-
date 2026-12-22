@@ -44,7 +44,10 @@ export default function Workspace() {
         setCaseData(data)
         // Pre-fill some default draft details
         const sd = data.structured_data || {}
-        setPetitioner(sd.accused_profile?.split(',')[0] || 'Ramesh Sharma, S/o Shri Om Sharma, R/o New Delhi')
+        const profileText = sd.accused_profile && typeof sd.accused_profile === 'object'
+          ? Object.entries(sd.accused_profile).map(([k, v]) => `${k}: ${v}`).join(', ')
+          : String(sd.accused_profile || '')
+        setPetitioner(profileText.split(',')[0] || 'Ramesh Sharma, S/o Shri Om Sharma, R/o New Delhi')
         setRespondent('State of NCT of Delhi')
         setCourtName('IN THE COURT OF THE METROPOLITAN MAGISTRATE, SAKET COURTS, NEW DELHI')
         setCaseNumber('FIR No. 124/2026, P.S. Saket')
@@ -548,7 +551,7 @@ ADVOCATE FOR THE SENDER`
 
                   <div className="p-3 bg-slate-50 rounded-lg space-y-1">
                     <span className="text-[10px] text-slate-400 block">Accused Accused Profile</span>
-                    <p className="text-xs font-medium text-slate-700">{sd.accused_profile || "28 years, First time offender, retail grocery dispute."}</p>
+                    <p className="text-xs font-medium text-slate-700">{sd.accused_profile ? (typeof sd.accused_profile === 'object' ? Object.entries(sd.accused_profile).map(([k, v]) => `${k}: ${v}`).join(', ') : String(sd.accused_profile)) : "28 years, First time offender, retail grocery dispute."}</p>
                   </div>
 
                   <div className="p-3 bg-slate-50 rounded-lg space-y-2">
